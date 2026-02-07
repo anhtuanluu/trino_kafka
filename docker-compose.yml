@@ -1,0 +1,41 @@
+services:
+  kafka:
+    image: bitnamilegacy/kafka:latest
+    container_name: kafka
+    environment:
+      - KAFKA_CFG_NODE_ID=1
+      - KAFKA_CFG_PROCESS_ROLES=controller,broker
+      - KAFKA_CFG_LISTENERS=SASL_PLAINTEXT://:9093,CONTROLLER://:9094
+      - KAFKA_CFG_ADVERTISED_LISTENERS=SASL_PLAINTEXT://kafka:9093
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,SASL_PLAINTEXT:SASL_PLAINTEXT
+      - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=1@kafka:9094
+      - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=SASL_PLAINTEXT
+      - KAFKA_CFG_SASL_ENABLED_MECHANISMS=SCRAM-SHA-512
+      - KAFKA_CFG_SASL_MECHANISM_INTER_BROKER_PROTOCOL=SCRAM-SHA-512
+      - KAFKA_INTER_BROKER_USER=broker1
+      - KAFKA_INTER_BROKER_PASSWORD=broker1-secret
+      - KAFKA_CLIENT_USERS=kafkaclient1
+      - KAFKA_CLIENT_PASSWORDS=kafkaclient1-secret
+      - KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE=true
+      - KAFKA_CLUSTER_ID=MkU3OEVBNTcwNTJENDM2Qk
+    ports:
+      - "9093:9093"
+    volumes:
+      - kafka-data:/bitnami/kafka
+
+  trino:
+    image: trinodb/trino:478
+    container_name: trino
+    user: "0"
+    depends_on:
+      - kafka
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./trino/etc:/etc/trino
+      - trino-data:/data
+
+volumes:
+  kafka-data:
+  trino-data:
