@@ -18,6 +18,11 @@ docker exec kafka kafka-topics.sh \
   --command-config /tmp/kafka-client.properties \
   --create --if-not-exists --topic query_complete --partitions 1 --replication-factor 1
 
+docker exec kafka kafka-topics.sh \
+  --bootstrap-server kafka:9093 \
+  --command-config /tmp/kafka-client.properties \
+  --list
+
 docker exec trino trino --execute "select 1"
 
 docker exec kafka kafka-console-consumer.sh \
@@ -25,6 +30,5 @@ docker exec kafka kafka-console-consumer.sh \
   --consumer.config /tmp/kafka-client.properties \
   --topic query_complete \
   --from-beginning \
-  --max-messages 1 \
+  --max-messages 10 \
   --timeout-ms 5000
-
